@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonFootprint Professional - GIS Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2d5016;
+            --light-green: #4a7c2c;
+            --accent-green: #76c043;
+            --earth-blue: #1e5f74;
+            --light-blue: #4a9fb8;
+            --earth-brown: #8b6f47;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(26, 26, 26, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(118, 192, 67, 0.3);
+            box-shadow: 0 2px 20px rgba(118, 192, 67, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent-green), var(--light-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-green);
+            background: rgba(118, 192, 67, 0.1);
+        }
+
+        .launch-btn {
+            background: linear-gradient(135deg, var(--light-green), var(--accent-green));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(118, 192, 67, 0.3);
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(118, 192, 67, 0.5);
+        }
+
+        .page-container {
+            margin-top: 70px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a2e1a 50%, #0a1a24 100%);
+            position: relative;
+            overflow: hidden;
+            padding: 100px 20px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(118, 192, 67, 0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(to top, var(--dark-bg), transparent);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 1;
+            max-width: 1000px;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 68px;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #ffffff, var(--accent-green), var(--light-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 1s ease-out;
+            line-height: 1.2;
+        }
+
+        .hero .subtitle {
+            font-size: 26px;
+            color: #aaa;
+            margin-bottom: 15px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #999;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.5s both;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 18px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            border: 2px solid transparent;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cta-primary {
+            background: linear-gradient(135deg, var(--light-green), var(--accent-green));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 20px rgba(118, 192, 67, 0.3);
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(118, 192, 67, 0.5);
+        }
+
+        .cta-secondary {
+            background: transparent;
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .cta-secondary:hover {
+            background: rgba(118, 192, 67, 0.1);
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-alternate {
+            background: linear-gradient(135deg, rgba(45, 80, 22, 0.05), rgba(30, 95, 116, 0.05));
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 52px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff, var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 20px;
+            color: #999;
+            margin-bottom: 60px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* History Section */
+        .history-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: start;
+            margin-bottom: 60px;
+        }
+
+        .history-text {
+            background: linear-gradient(135deg, var(--card-bg), rgba(45, 80, 22, 0.1));
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .history-text h3 {
+            color: var(--accent-green);
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .history-text p {
+            color: #ccc;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .image-placeholder {
+            background: linear-gradient(135deg, rgba(118, 192, 67, 0.1), rgba(30, 95, 116, 0.1));
+            border: 2px dashed rgba(118, 192, 67, 0.3);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-placeholder:hover {
+            background: rgba(118, 192, 67, 0.15);
+            border-color: var(--accent-green);
+            transform: scale(1.02);
+        }
+
+        .image-placeholder .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .image-placeholder h4 {
+            color: var(--accent-green);
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .image-placeholder p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--accent-green), var(--light-blue));
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: linear-gradient(135deg, var(--card-bg), rgba(45, 80, 22, 0.1));
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            position: relative;
+        }
+
+        .timeline-year {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-green);
+            margin-bottom: 10px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            border: 4px solid var(--dark-bg);
+            box-shadow: 0 0 20px rgba(118, 192, 67, 0.5);
+        }
+
+        /* Greenhouse Gases */
+        .gases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .gas-card {
+            background: linear-gradient(135deg, var(--card-bg), rgba(45, 80, 22, 0.1));
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gas-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-green), var(--light-blue));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .gas-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(118, 192, 67, 0.3);
+            border-color: var(--accent-green);
+        }
+
+        .gas-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .gas-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .gas-card h3 {
+            font-size: 26px;
+            margin-bottom: 15px;
+            color: var(--accent-green);
+            text-align: center;
+        }
+
+        .gas-formula {
+            text-align: center;
+            font-size: 20px;
+            color: var(--light-blue);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .gas-card p {
+            color: #ccc;
+            font-size: 15px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .impact-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(118, 192, 67, 0.2);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .impact-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), #ff6b6b);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+        }
+
+        /* Human Activities */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+            margin-top: 40px;
+        }
+
+        .activity-card {
+            background: linear-gradient(135deg, var(--card-bg), rgba(30, 95, 116, 0.1));
+            border: 1px solid rgba(74, 159, 184, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(74, 159, 184, 0.3);
+            border-color: var(--light-blue);
+        }
+
+        .activity-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(118, 192, 67, 0.2), rgba(74, 159, 184, 0.2));
+            border-bottom: 2px solid rgba(74, 159, 184, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .activity-content {
+            padding: 30px;
+        }
+
+        .activity-content h3 {
+            font-size: 24px;
+            color: var(--light-blue);
+            margin-bottom: 15px;
+        }
+
+        .activity-content p {
+            color: #ccc;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* Solutions */
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, rgba(45, 80, 22, 0.3), rgba(30, 95, 116, 0.3));
+            border: 2px solid rgba(118, 192, 67, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(118, 192, 67, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .solution-card:hover::before {
+            opacity: 1;
+        }
+
+        .solution-card:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-green);
+            box-shadow: 0 15px 40px rgba(118, 192, 67, 0.4);
+        }
+
+        .solution-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+        }
+
+        .solution-card h3 {
+            font-size: 24px;
+            color: var(--accent-green);
+            margin-bottom: 15px;
+        }
+
+        .solution-card p {
+            color: #ccc;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin-top: 60px;
+        }
+
+        .team-member {
+            background: linear-gradient(135deg, var(--card-bg), rgba(45, 80, 22, 0.1));
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-member::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent-green), var(--light-blue));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(118, 192, 67, 0.3);
+            border-color: var(--accent-green);
+        }
+
+        .team-member:hover::before {
+            transform: scaleX(1);
+        }
+
+        .team-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(118, 192, 67, 0.2), rgba(74, 159, 184, 0.2));
+            border: 4px solid var(--accent-green);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            transition: all 0.3s;
+        }
+
+        .team-member:hover .team-photo {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 10px 30px rgba(118, 192, 67, 0.5);
+        }
+
+        .team-member h3 {
+            font-size: 22px;
+            color: var(--accent-green);
+            margin-bottom: 10px;
+        }
+
+        .team-member .role {
+            font-size: 14px;
+            color: var(--light-blue);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .team-contact {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(118, 192, 67, 0.2);
+        }
+
+        .team-contact p {
+            color: #999;
+            font-size: 14px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .team-contact a {
+            color: var(--light-blue);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .team-contact a:hover {
+            color: var(--accent-green);
+        }
+
+        /* Application Section */
+        .app-section {
+            background: var(--card-bg);
+            padding: 0;
+            min-height: 100vh;
+            display: none;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        .app-container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #2b2b2b;
+            border-right: 1px solid rgba(118, 192, 67, 0.2);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .sidebar h3 {
+            color: var(--accent-green);
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tool-section {
+            background: #1e1e1e;
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tool-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: linear-gradient(135deg, var(--light-green), var(--accent-green));
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 192, 67, 0.4);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--accent-green);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(118, 192, 67, 0.1);
+        }
+
+        .upload-area:hover {
+            background: rgba(118, 192, 67, 0.2);
+            border-color: var(--light-green);
+        }
+
+        .main-content {
+            flex: 1;
+            position: relative;
+            background: #1a1a1a;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: #1a1a1a;
+        }
+
+        .canvas-container.active {
+            display: block;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .right-panel {
+            width: 350px;
+            background: #2b2b2b;
+            border-left: 1px solid rgba(118, 192, 67, 0.2);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .stats-box {
+            background: #1e1e1e;
+            border: 1px solid rgba(118, 192, 67, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stats-box h4 {
+            color: var(--accent-green);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .stat-item-app {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .stat-item-app:last-child {
+            border-bottom: none;
+        }
+
+        .layer-item {
+            background: #1e1e1e;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid var(--accent-green);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .back-to-home {
+            position: fixed;
+            top: 90px;
+            left: 20px;
+            background: linear-gradient(135deg, var(--light-green), var(--accent-green));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+            transition: all 0.3s;
+            display: none;
+            box-shadow: 0 4px 15px rgba(118, 192, 67, 0.3);
+        }
+
+        .back-to-home.active {
+            display: block;
+        }
+
+        .back-to-home:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 6px 20px rgba(118, 192, 67, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, rgba(45, 80, 22, 0.2), rgba(30, 95, 116, 0.2));
+            padding: 60px 40px 30px;
+            border-top: 2px solid rgba(118, 192, 67, 0.3);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-content p {
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--light-blue);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-green);
+        }
+
+        /* Editable Content */
+        .editable {
+            outline: 2px dashed transparent;
+            transition: outline 0.3s;
+            cursor: text;
+            min-height: 30px;
+            padding: 5px;
+        }
+
+        .editable:hover {
+            outline-color: rgba(118, 192, 67, 0.3);
+        }
+
+        .editable:focus {
+            outline-color: var(--accent-green);
+            background: rgba(118, 192, 67, 0.05);
+        }
+
+        /* Image Lightbox Modal */
+        .image-lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .image-lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            animation: zoomIn 0.3s ease;
+        }
+
+        .lightbox-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(118, 192, 67, 0.4);
+        }
+
+        .lightbox-close:hover {
+            background: var(--light-green);
+            transform: rotate(90deg);
+            box-shadow: 0 6px 20px rgba(118, 192, 67, 0.6);
+        }
+
+        .clickable-image {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .clickable-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(118, 192, 67, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .history-content {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item {
+                flex-direction: row !important;
+                padding-left: 60px;
+            }
+
+            .timeline-dot {
+                left: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .hero .subtitle {
+                font-size: 20px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar,
+            .right-panel {
+                width: 100%;
+                border: none;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .cta-btn {
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo" onclick="showSection('home')">
+                <span>🌍</span>
+                <span>CarbonFootprint GIS</span>
+            </div>
+            <ul class="nav-links">
+                <li><a onclick="showSection('home')">Home</a></li>
+                <li><a onclick="scrollToSection('history')">History</a></li>
+                <li><a onclick="scrollToSection('gases')">GHG</a></li>
+                <li><a onclick="scrollToSection('activities')">Impact</a></li>
+                <li><a onclick="scrollToSection('solutions')">Solutions</a></li>
+                <li><a onclick="scrollToSection('team')">Team</a></li>
+            </ul>
+            <button class="launch-btn" onclick="showSection('app')">🚀 Launch GIS App</button>
+        </div>
+    </nav>
+
+    <button class="back-to-home" id="backBtn" onclick="showSection('home')">← الرجوع للموقع</button>
+
+    <div class="page-container">
+        <!-- HOME SECTION -->
+        <div id="home" class="page-section active">
+            <!-- Hero -->
+            <section class="hero">
+                <div class="hero-content">
+                    <h1 class="editable" contenteditable="true">فهم بصمتنا الكربونية</h1>
+                    <p class="subtitle editable" contenteditable="true">تسخير تكنولوجيا نظم المعلومات الجغرافية للحلول
+                        البيئية</p>
+                    <p class="editable" contenteditable="true">
+                        هي منصة قمنا فيها بعرض عمل الفريق عن البصمة الكربونية وعلاقة غازات الاحتباس الحراري في التأثر
+                        علي البصمة الكربونية و يمكن
+                        استخدام المنصة لعمل تحليلات بسيطة مثل عمل المؤشرات التي يمكن ان نأخذ منها قيم استدلالية لمعرفة
+                        اكثر المناطق انبعاثية او امتصاص
+                    </p>
+                    <div class="cta-buttons">
+                        <button class="cta-btn cta-primary" onclick="showSection('app')">اداة عمل المؤشرات →</button>
+                        <button class="cta-btn cta-secondary" onclick="scrollToSection('history')">معرفة المزيد</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="section" id="history">
+                <h2 class="section-title">لمحة تاريخية عن البصمة الكربونية</h2>
+                <p class="section-subtitle editable" contenteditable="true">
+                    تتبع تطور الوعي بالبصمة الكربونية وتأثيره على السياسة البيئية العالمية
+                    وعلاقة نظم المعلومات الجغرافية ودوراها
+                </p>
+
+                <div class="history-content">
+                    <div class="history-text editable" contenteditable="true">
+                        <h3>اصل البصمة الكربونية</h3>
+                        <p>
+                            ظهر مفهوم "البصمة الكربونية" في مطلع العقد الأول من القرن الحادي والعشرين، حيث سعى العلماء
+                            ونشطاء البيئة إلى قياس أثر الأنشطة البشرية على تغير المناخ. وقد اكتسب المصطلح شهرة واسعة عقب
+                            المبادرة التي أطلقتها شركة بريتيش بتروليوم (BP) في عام 2004، والتي قدمت حاسبة للبصمة
+                            الكربونية لمساعدة الأفراد على فهم تأثيرهم البيئي.
+                        </p>
+                        <p>
+                            ومع ذلك، فإن الأساس العلمي يعود إلى سبعينيات القرن العشرين، حين بدأ الباحثون دراسة انبعاثات
+                            غازات الاحتباس الحراري وعلاقتها بالاحتباس الحراري العالمي. وقد شكّل بروتوكول كيوتو لعام 1997
+                            محطة بارزة، حيث وضع أطراً دولية لقياس انبعاثات الكربون والحد منها.
+                        </p>
+                        <p>
+                            في الوقت الحاضر، تطور تحليل البصمة الكربونية ليصبح علماً متقدماً، يستفيد من نظم المعلومات
+                            الجغرافية (GIS) وصور الأقمار الصناعية والخوارزميات المتقدمة لتتبع الانبعاثات على نطاقات غير
+                            مسبوقة، بدءاً من المنازل الفردية وصولاً إلى دول بأكملها.
+                        </p>
+                    </div>
+
+                    <div class="image-placeholder">
+                        <img src="WhatsApp Image 2026-01-15 at 1.21.02 PM (1).jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-15 at 1.21.02 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-08 at 4.28.47 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-08 at 4.28.02 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-10 at 12.31.33 AM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-15 at 12.55.57 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-15 at 12.55.57 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="icon">🌍</div>
+                        <h4>صورة التطور التاريخي</h4>
+                        <p>صور تعبر عن التطور ودوره في التاثير علي البصمة الكربونية</p>
+                    </div>
+                </div>
+
+                <div class="history-content">
+                    <div class="image-placeholder">
+                        <img src="output4.png" alt="Carbon Dioxide" class="clickable-image"
+                            onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="output7.png" alt="Carbon Dioxide" class="clickable-image"
+                            onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="output8.png" alt="Carbon Dioxide" class="clickable-image"
+                            onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="icon">📈</div>
+                        <h4>مخطط نمو الانبعاثات</h4>
+                        <p>مخططًا بيانيًا يوضح انبعاثات ثاني أكسيد الكربون العالمية بمرور الوقت</p>
+                    </div>
+
+                    <div class="image-placeholder">
+                        <img src="WhatsApp Image 2026-01-08 at 4.22.07 PM (1).jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <img src="WhatsApp Image 2026-01-08 at 4.22.07 PM.jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="icon">🛰️</div>
+                        <h4>مراقبة الأقمار الصناعية</h4>
+                        <p>صور تعبر عن دور الرقعة الزراعية في امتصاصية ثاني أكسيد الكربون</p>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <h3 style="text-align: center; color: var(--accent-green); font-size: 32px; margin: 60px 0 40px;">
+                    المحطات الرئيسية في تاريخ البصمة الكربونية
+                </h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <div class="timeline-year">1970s</div>
+                            <h4 style="color: var(--light-blue); margin-bottom: 10px;">البحوث المبكرة</h4>
+                            <p style="color: #ccc;"><strong> الجذور العلمية للبصمة الكربونيةمن أبحاث السبعينيات
+                                    التأسيسية</strong></p>
+
+
+                            <p style="color: #ccc;"><strong>1. تقرير حدود النمو (1972) - The Limits to
+                                    Growth</strong><br>
+                                شكل هذا التقرير صدمة للعالم الصناعي، حيث قام باحثون من معهد MIT (بتكليف من نادي روما)
+                                باستخدام نماذج حاسوبية لمحاكاة التفاعل بين الأرض والأنظمة البشرية. كان من أوائل الدراسات
+                                التي وضعت "سيناريوهات" للانبعاثات والتلوث كدالة في النمو الاقتصادي.<br>
+                                <em>المصدر: Meadows, D. H., et al. (1972). The Limits to Growth. Universe Books.</em>
+                            </p>
+
+                            <p style="color: #ccc;"><strong>2. ورقة والاس بروكر (1975) - التنبؤ بالاحتباس
+                                    الحراري</strong><br>
+                                يُنسب لبروكر الفضل في تعميم مصطلح "الاحتباس الحراري" (Global Warming). قام بروكر بتحليل
+                                عينات جليدية ورواسب محيطية لقياس مستويات الكربون التاريخية، وأثبت أن الزيادة الصناعية في
+                                الكربون ستتغلب على التبريد الطبيعي للأرض، واضعاً أساساً لحساب "ميزانية الكربون".<br>
+                                <em>المصدر: Broecker, W. S. (1975). "Climatic Change: Are We on the Brink of a
+                                    Pronounced Global Warming?". Science.</em>
+                            </p>
+
+                            <p style="color: #ccc;"><strong>3. تقرير تشارني (1979) - التقييم العلمي الشامل</strong><br>
+                                يُعتبر هذا التقرير الوثيقة المرجعية الأهم في السبعينيات. جمعت الأكاديمية الوطنية للعلوم
+                                نخبة من العلماء لمراجعة كافة الأبحاث السابقة، وخلص التقرير إلى تنبؤ دقيق بشكل مخيف:
+                                مضاعفة غاز ثاني أكسيد الكربون ستؤدي لارتفاع الحرارة بين 1.5 و 4.5 درجة مئوية.<br>
+                                <em>المصدر: National Research Council. (1979). Carbon Dioxide and Climate: A Scientific
+                                    Assessment.</em>
+                            </p>
+
+                            <p style="color: #ccc;"><strong>4. أبحاث الشركات الداخلية (إكسون 1977-1978)</strong><br>
+                                تشير الوثائق التي رفعت عنها السرية لاحقاً أن شركات النفط الكبرى قامت بأبحاثها الخاصة
+                                لحساب "بصمتها" قبل تسميتها بذلك. في عام 1977، أبلغ جيمس بلاك (كبير علماء إكسون) الإدارة
+                                العليا أن "هناك إجماعاً علمياً عاماً بأن الوسيلة الأكثر احتمالاً لتأثير البشر على المناخ
+                                هي إطلاق ثاني أكسيد الكربون".<br>
+                                <em>المصدر: وثائق إكسون الداخلية (Exxon's 1977 internal briefing on CO2 greenhouse
+                                    effect).</em>
+                            </p>
+
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div style="flex: 1;"></div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div style="flex: 1;"></div>
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">1997</div>
+                            <h4 style="color: var(--light-blue); margin-bottom: 10px;">بروتوكول كيوتو</h4>
+                            <p><strong>عنوان المقالة: بروتوكول كيوتو 1997: أول وثيقة عالمية ملزمة لمحاسبة
+                                    الكربون</strong></p>
+
+                            <p style="color: #ccc;"><strong> الانتقال من التحذير إلى الالتزام</strong><br>
+                                إذا كانت السبعينيات هي فترة "الإنذار العلمي"، فإن عام 1997 يمثل عام "التحرك القانوني".
+                                في 11 ديسمبر 1997، وفي مدينة كيوتو اليابانية، تبنت الدول الأطراف في اتفاقية الأمم
+                                المتحدة الإطارية بشأن تغير المناخ (UNFCCC) بروتوكولاً تاريخياً وضع العالم لأول مرة أمام
+                                مسؤولياته الرقمية تجاه كوكب الأرض.</p>
+
+                            <p><strong>جوهر الاتفاقية: أرقام ملزمة لا مجرد وعود</strong><br>
+                                يعد بروتوكول كيوتو أول اتفاقية دولية تضع حدوداً ملزمة قانوناً لانبعاثات غازات الاحتباس
+                                الحراري للدول الصناعية. لم يعد الأمر يتعلق بالنوايا الحسنة، بل ألزم البروتوكول 37 دولة
+                                صناعية (بالإضافة إلى الاتحاد الأوروبي) بخفض انبعاثاتها بمتوسط 5% مقارنة بمستويات عام
+                                1990، وذلك خلال فترة الالتزام الأولى (2008-2012).</p>
+
+                            <p style="color: #ccc;"><strong>آليات المرونة: ولادة سوق الكربون</strong><br>
+                                من أهم ما ميز بروتوكول كيوتو هو ابتكاره لآليات "السوق" للتعامل مع التلوث، وهو ما عزز
+                                مفهوم "البصمة الكربونية" كعملة قابلة للتداول. شملت هذه الآليات:
+                                <br>1. <strong>تداول الانبعاثات (Emissions Trading):</strong> السماح للدول التي لديها
+                                فائض في "رصيد الكربون" ببيعه للدول التي تجاوزت حدودها.
+                                <br>2. <strong>آلية التنمية النظيفة (CDM):</strong> السماح للدول الصناعية بالاستثمار في
+                                مشاريع خفض الانبعاثات في الدول النامية واحتساب ذلك ضمن رصيدها.
+                                <br>3. <strong>التنفيذ المشترك (JI):</strong> التعاون بين الدول المتقدمة لتحقيق الأهداف.
+                            </p>
+
+                            <p style="color: #ccc;"><strong>المبدأ الأخلاقي: المسؤولية المشتركة ولكن
+                                    المتباينة</strong><br>
+                                أقر البروتوكول بمبدأ عادل وتاريخي: الدول المتقدمة هي المسؤولة عن النسبة الأكبر من
+                                انبعاثات الغازات الدفيئة المتراكمة في الغلاف الجوي منذ الثورة الصناعية. لذلك، وضع العبء
+                                الأكبر للخفض على عاتقها، بينما لم يفرض قيوداً فورية مماثلة على الاقتصادات النامية (مثل
+                                الصين والهند في ذلك الوقت) للسماح لها بالنمو.</p>
+
+                            <p style="color: #ccc;"><strong>الغازات المستهدفة</strong><br>
+                                لم يركز البروتوكول على ثاني أكسيد الكربون (CO2) فحسب، بل شمل سلة من ستة غازات رئيسية،
+                                وهي: الميثان (CH4)، أكسيد النيتروز (N2O)، والغازات المفلورة (HFCs, PFCs, SF6). تم توحيد
+                                قياس هذه الغازات باستخدام وحدة "مكافئ ثاني أكسيد الكربون" (CO2e)، وهو المعيار الأساسي
+                                لحساب البصمة الكربونية اليوم.</p>
+
+                            <p style="color: #ccc;"><strong>الخاتمة: إرث كيوتو</strong><br>
+                                على الرغم من التحديات التي واجهها (مثل انسحاب الولايات المتحدة لاحقاً)، إلا أن بروتوكول
+                                كيوتو يظل حجر الزاوية في دبلوماسية المناخ. لقد كان الخطوة الأولى التي أجبرت الحكومات
+                                والشركات على البدء في "قياس" انبعاثاتها بدقة، ممهداً الطريق لاتفاقية باريس 2015. بدونه،
+                                لم يكن لمفهوم إدارة الكربون أن يصبح جزءاً من الهيكلية الاقتصادية العالمية اليوم.</p>
+
+                            <p style="color: #ccc;"><em>المصدر المرجعي: United Nations Framework Convention on Climate
+                                    Change (UNFCCC). (1998). Kyoto Protocol to the United Nations Framework Convention
+                                    on Climate Change.</em></p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <div class="timeline-year">2004</div>
+                            <h4 style="color: var(--light-blue); margin-bottom: 10px;">تعميم المصطلح</h4>
+                            <p style="color: #ccc;"><strong> كيف أصبح "البصمة الكربونية" مصطلحاً جماهيرياً؟</strong></p>
+
+                            <p style="color: #ccc;"><strong>المقدمة: ولادة المفهوم شعبياً</strong><br>
+                                بينما كان العلماء والسياسيون يتداولون لغة الأرقام والاتفاقيات الدولية، كان عام 2004 (وما
+                                تلاه من عام 2005) يمثل اللحظة التي دخل فيها مصطلح "البصمة الكربونية" (Carbon Footprint)
+                                إلى قاموس الفرد العادي. لم يعد الأمر مقتصراً على انبعاثات المصانع، بل أصبح يتعلق بنمط
+                                حياة كل شخص، من طعامه إلى تنقلاته.</p>
+
+                            <p style="color: #ccc;"><strong>حملة "ما بعد البترول" والنقلة التسويقية</strong><br>
+                                الحدث الأبرز في هذه الفترة كان الحملة التسويقية الضخمة التي أطلقتها شركة النفط العملاقة
+                                "بريتيش بتروليوم" (BP). في محاولة لإعادة صياغة هويتها تحت شعار "ما بعد البترول" (Beyond
+                                Petroleum)، قامت الشركة بالترويج لمصطلح "البصمة الكربونية" بشكل واسع. الهدف كان تبسيط
+                                المفهوم العلمي المعقد لـ "البصمة البيئية" (Ecological Footprint) وتركيزه حصرياً على
+                                انبعاثات الكربون.</p>
+
+                            <p style="color: #ccc;"><strong>أول حاسبة شخصية للكربون</strong><br>
+                                في خطوة ذكية وغير مسبوقة في عام 2004/2005، أطلقت BP أول "حاسبة للبصمة الكربونية" (Carbon
+                                Footprint Calculator) على موقعها الإلكتروني. أتاحت هذه الأداة للأفراد حساب كمية ثاني
+                                أكسيد الكربون التي ينتجونها في حياتهم اليومية. حققت هذه الأداة انتشاراً واسعاً ونجاحاً
+                                كبيراً في توعية الجمهور، حيث جعلت المفهوم ملموساً وشخصياً.</p>
+
+                            <p style="color: #ccc;"><strong>الجدل: المسؤولية الفردية أم المؤسسية؟</strong><br>
+                                رغم أن هذه الحملة نجحت في "تعميم المصطلح" ورفع الوعي العام بشكل هائل، إلا أنها واجهت
+                                نقداً لاحقاً. يرى العديد من الخبراء أن هذه الخطوة كانت تهدف بذكاء إلى تحويل المسؤولية
+                                الأخلاقية والعبء النفسي لتغير المناخ من "الشركات المنتجة للوقود الأحفوري" إلى "المستهلك
+                                الفرد". فبدلاً من التركيز فقط على تنظيم الشركات، أصبح السؤال: "ما هو حجم بصمتك أنت؟".
+                            </p>
+
+                            <p style="color: #ccc;"><strong>الخاتمة: ترسيخ الثقافة البيئية</strong><br>
+                                بغض النظر عن الدوافع التسويقية، فإن فترة منتصف العقد الأول من القرن الحادي والعشرين
+                                (2004-2005) كانت حاسمة. بفضل حملات التوعية هذه، تحولت "البصمة الكربونية" من مصطلح
+                                أكاديمي جاف إلى معيار ثقافي واجتماعي، مما مهد الطريق لظهور منتجات صديقة للبيئة وسلوكيات
+                                استهلاكية واعية نراها اليوم.</p>
+
+                            <p style="color: #ccc;"><em>المصدر المرجعي: Safire, W. (2008). "Footprint". The New York
+                                    Times Magazine (On Language); Yulsman, T. (2004/2005 Media Analysis of BP
+                                    Campaigns).</em></p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div style="flex: 1;"></div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div style="flex: 1;"></div>
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2015</div>
+                            <h4 style="color: var(--light-blue); margin-bottom: 10px;">اتفاق باريس</h4>
+                            <p style="color: #ccc;"><strong> اتفاق باريس 2015: عهد جديد نحو الحياد الكربوني</strong></p>
+                            <p style="color: #ccc;"><strong>المقدمة: لحظة التوحد العالمي</strong><br>
+                                في ديسمبر 2015، شهد مؤتمر الأطراف (COP21) في باريس لحظة تاريخية نادرة. لأول مرة، وافقت
+                                196 دولة - تقريباً كل دولة على وجه الأرض - على اتفاقية ملزمة قانوناً لمكافحة تغير
+                                المناخ. اختلف "اتفاق باريس" عن سابقه (كيوتو) بأنه جمع الدول المتقدمة والنامية معاً تحت
+                                مظلة هدف واحد مشترك.</p>
+
+                            <p style="color: #ccc;"><strong>الهدف الرقمي: حاجز الـ 1.5 درجة</strong><br>
+                                الركيزة الأساسية للاتفاق تمثلت في التزام عالمي طموح: الحفاظ على ارتفاع متوسط درجات
+                                الحرارة العالمية "أقل بكثير" من 2 درجة مئوية فوق مستويات ما قبل الثورة الصناعية، ومواصلة
+                                الجهود لتقييد الارتفاع عند 1.5 درجة مئوية. هذا الرقم (1.5°C) أصبح منذ ذلك الحين الخط
+                                الأحمر الفاصل في علوم المناخ والبصمة الكربونية.</p>
+
+                            <p style="color: #ccc;"><strong>من الخفض إلى "الحياد الكربوني" (Net Zero)</strong><br>
+                                أدخل اتفاق باريس مفهوماً جديداً وجوهرياً يتجاوز مجرد "تقليل" الانبعاثات. نصت المادة
+                                الرابعة على ضرورة تحقيق التوازن بين الانبعاثات التي يطلقها البشر وما يمكن للطبيعة (أو
+                                التكنولوجيا) امتصاصه، وذلك في النصف الثاني من القرن الحالي. هذا الهدف هو ما يُعرف
+                                عالمياً اليوم بـ "الحياد الكربوني" أو "تصفير الانبعاثات" (Net Zero) بحلول عام 2050.</p>
+
+                            <p style="color: #ccc;"><strong>المساهمات المحددة وطنياً (NDCs)</strong><br>
+                                بدلاً من فرض حصص من الأعلى (كما في كيوتو)، اعتمد اتفاق باريس نهجاً تصاعدياً. طُلب من كل
+                                دولة تقديم خططها المناخية الخاصة المعروفة بـ "المساهمات المحددة وطنياً" (NDCs)، وتحديث
+                                هذه الخطط كل خمس سنوات لتصبح أكثر طموحاً بشكل تدريجي.</p>
+
+                            <p style="color: #ccc;"><strong>الخاتمة: تحول الاقتصاد العالمي</strong><br>
+                                لم يكن اتفاق باريس مجرد وثيقة بيئية، بل كان إشارة قوية للاقتصاد العالمي بأن عصر الوقود
+                                الأحفوري قد بدأ في الانحسار. بفضل هذا الاتفاق، بدأت الدول والشركات الكبرى تتسابق لإعلان
+                                خططها للوصول إلى "الحياد الكربوني"، مما جعل إدارة البصمة الكربونية معياراً أساسياً
+                                للاستثمار والتنمية في القرن الحادي والعشرين.</p>
+
+                            <p style="color: #ccc;"><em>المصدر المرجعي: United Nations Framework Convention on Climate
+                                    Change (UNFCCC). (2015). The Paris Agreement.</em></p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <div class="timeline-year">2020s</div>
+                            <h4 style="color: var(--light-blue); margin-bottom: 10px;">الاندماج بنظم المعلومات الجغرافية
+                            </h4>
+                            <p><strong>عقد 2020: ثورة البيانات المكانية والذكاء الاصطناعي في رصد الكربون</strong></p>
+
+                            <p style="color: #ccc;"><strong>المقدمة: من التقدير الحسابي إلى الرصد المباشر</strong><br>
+                                مع دخول عقد 2020، شهد العالم تحولاً جذرياً في كيفية التعامل مع البصمة الكربونية. لم تعد
+                                الدول والشركات تعتمد فقط على الجداول الحسابية والتقديرات السنوية (Bottom-up approach)،
+                                بل انتقلت إلى عصر "الرصد والمراقبة" المباشرة (Top-down approach). السمة الأبرز لهذا
+                                العقد هي دمج التكنولوجيا الرقمية الفائقة لكشف الانبعاثات من مصادرها بدقة متناهية.</p>
+
+                            <p style="color: #ccc;"><strong>الاندماج مع نظم المعلومات الجغرافية (GIS)</strong><br>
+                                أصبح "المكان" هو المتغير الأهم في معادلة المناخ. في هذا العقد، تحولت البصمة الكربونية من
+                                مجرد رقم إحصائي إلى "طبقة جغرافية" (Geo-spatial Layer) على الخرائط التفاعلية. سمحت
+                                تقنيات GIS المتقدمة بربط الانبعاثات بمواقعها الجغرافية الدقيقة، مما مكن المخططين من رؤية
+                                "خرائط حرارية" (Heatmaps) للانبعاثات في المدن، وتحديد المناطق الأكثر تلوثاً بدقة تصل إلى
+                                مستوى الشارع أو المنشأة الصناعية.</p>
+
+                            <p style="color: #ccc;"><strong>عيون في السماء: جيل جديد من الأقمار الصناعية</strong><br>
+                                شهدت الـ 2020s إطلاق جيل جديد من الأقمار الصناعية المتخصصة (مثل Sentinel-5P ومشاريع
+                                وكالة NASA وشركات خاصة مثل GHGSat). هذه الأقمار تمتلك مجسات فائقة الحساسية قادرة على رصد
+                                أعمدة الميثان وثاني أكسيد الكربون غير المرئية وتتبعها من الفضاء. أصبح بالإمكان الآن كشف
+                                التسربات في أنابيب الغاز أو الانبعاثات من المصانع المخالفة فور حدوثها، مما ألغى مبدأ
+                                "الإبلاغ الذاتي" واستبدله بـ "الشفافية القسرية".</p>
+
+                            <p style="color: #ccc;"><strong>الذكاء الاصطناعي (AI): تحليل البيانات الضخمة</strong><br>
+                                مع تدفق تيرابايتات من البيانات يومياً من الأقمار الصناعية ومحطات الرصد الأرضية، برز دور
+                                الذكاء الاصطناعي كأداة لا غنى عنها. تقوم خوارزميات التعلم الآلي بمعالجة صور الأقمار
+                                الصناعية، وحركة المرور، وبيانات استهلاك الطاقة في الوقت الفعلي لحساب البصمة الكربونية
+                                بديناميكية عالية. مثال بارز على ذلك هو مبادرة "Climate TRACE" التي تستخدم الذكاء
+                                الاصطناعي لرصد انبعاثات الكربون من جميع المصادر الرئيسية حول العالم بشكل مستقل ومفتوح.
+                            </p>
+
+                            <p style="color: #ccc;"><strong>الخاتمة: نحو "التوأم الرقمي" للأرض</strong><br>
+                                يمثل عقد 2020 ذروة التكامل التقني، حيث نسعى لبناء "توأم رقمي" (Digital Twin) لكوكب
+                                الأرض. هذا النموذج الرقمي المدعوم بـ GIS و AI يسمح بمحاكاة سيناريوهات المناخ واختبار
+                                حلول خفض الكربون افتراضياً قبل تطبيقها، مما يجعل إدارة البصمة الكربونية عملية علمية
+                                دقيقة وقائمة على البيانات المكانية الحية.</p>
+
+                            <p style="color: #ccc;"><em>المصدر المرجعي: Liu, Z., et al. (2020). "Near-real-time
+                                    monitoring of global CO2 emissions reveals the effects of the COVID-19 pandemic".
+                                    Nature Communications; Climate TRACE Coalition Reports (2021-2024).</em></p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div style="flex: 1;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Greenhouse Gases Section -->
+            <section class="section section-alternate" id="gases">
+                <h2 class="section-title">غازات الدفيئة الرئيسية</h2>
+                <p class="section-subtitle editable" contenteditable="true">
+                    فهم العوامل الرئيسية المساهمة في ظاهرة الاحتباس الحراري ومصادرها
+                </p>
+
+                <div class="gases-grid">
+                    <div class="gas-card">
+                        <img src="WhatsApp Image 2026-01-16 at 2.39.37 PM (1).jpeg" alt="Carbon Dioxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="gas-icon">☁️</div>
+                        <h3>Carbon Dioxide</h3>
+                        <div class="gas-formula">CO₂</div>
+                        <p class="editable" contenteditable="true">
+                            يُعدّ غاز الدفيئة الأكثر وفرة، وينتج أساساً عن حرق الوقود الأحفوري، وإزالة الغابات،
+                            والعمليات الصناعية.
+
+                            يمثل حوالي 76% من انبعاثات غازات الدفيئة العالمية.
+                        </p>
+                        <div class="impact-bar">
+                            <div class="impact-fill" style="width: 76%"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 13px; color: #999;">76% من إجمالي الانبعاثات</p>
+                    </div>
+
+                    <div class="gas-card">
+                        <img src="WhatsApp Image 2026-01-16 at 2.39.37 PM.jpeg" alt="Methane" class="clickable-image"
+                            onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="gas-icon">💨</div>
+                        <h3>Methane</h3>
+                        <div class="gas-formula">CH₄</div>
+                        <p class="editable" contenteditable="true">
+                            أقوى بـ 28 مرة من ثاني أكسيد الكربون على مدى 100 عام. تشمل مصادرها الرئيسية الزراعة (تربية
+                            الماشية)، ومدافن النفايات،
+
+                            وإنتاج الغاز الطبيعي. تمثل 16% من الانبعاثات العالمية
+                        </p>
+                        <div class="impact-bar">
+                            <div class="impact-fill" style="width: 16%"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 13px; color: #999;">16% من إجمالي الانبعاثات</p>
+                    </div>
+
+                    <div class="gas-card">
+                        <img src="WhatsApp Image 2026-01-16 at 2.39.37 PM (2).jpeg" alt="Nitrous Oxide"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="gas-icon">🌫️</div>
+                        <h3>Nitrous Oxide</h3>
+                        <div class="gas-formula">N₂O</div>
+                        <p class="editable" contenteditable="true">
+                            أقوى من ثاني أكسيد الكربون بنحو 300 مرة. ينبعث بشكل أساسي من الأسمدة الزراعية والأنشطة
+                            الصناعية،
+
+                            واحتراق الوقود الأحفوري. يمثل 6% من الانبعاثات.
+                        </p>
+                        <div class="impact-bar">
+                            <div class="impact-fill" style="width: 6%"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 13px; color: #999;">6% من إجمالي الانبعاثات</p>
+                    </div>
+
+                    <div class="gas-card">
+                        <img src="WhatsApp Image 2026-01-16 at 2.39.37 PM (3).jpeg" alt="Fluorinated Gases"
+                            class="clickable-image" onclick="openLightbox(this.src)"
+                            style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 20px;">
+                        <div class="gas-icon">⚗️</div>
+                        <h3>Fluorinated Gases</h3>
+                        <div class="gas-formula">HFCs, PFCs, SF₆</div>
+                        <p class="editable" contenteditable="true">
+                            الغازات الاصطناعية أقوى بآلاف المرات من ثاني أكسيد الكربون. تُستخدم في التبريد وتكييف
+                            الهواء،
+
+                            والتطبيقات الصناعية. تمثل 2% من الانبعاثات.
+                        </p>
+                        <div class="impact-bar">
+                            <div class="impact-fill" style="width: 2%"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 13px; color: #999;">2% من إجمالي الانبعاثات</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Human Activities Section -->
+            <section class="section" id="activities">
+                <h2 class="section-title">الأنشطة البشرية التي تؤثر على البصمة الكربونية</h2>
+                <p class="section-subtitle editable" contenteditable="true">
+                    تحديد المصادر الرئيسية لانبعاثات الكربون الناتجة عن الأنشطة البشرية
+                </p>
+
+                <div class="activities-grid">
+                    <div class="activity-card">
+                        <div class="activity-image">🏭</div>
+                        <div class="activity-content">
+                            <h3>الأنشطة الصناعية</h3>
+                            <p class="editable" contenteditable="true">
+                                تساهم الصناعات التحويلية، وإنتاج المواد الكيميائية، والصناعات الثقيلة بشكل كبير في
+                                الانبعاثات العالمية
+
+                                من خلال استهلاك الطاقة وانبعاثات العمليات. وتُعدّ مصانع الصلب والأسمنت والمواد
+                                الكيميائية من المساهمين الرئيسيين.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-image">🚗</div>
+                        <div class="activity-content">
+                            <h3>مواصلات</h3>
+                            <p class="editable" contenteditable="true">
+                                تُساهم المركبات والطيران والشحن بنحو 24% من انبعاثات ثاني أكسيد الكربون العالمية.
+
+                                ويُعدّ النقل البري المساهم الأكبر، يليه الطيران ثم الشحن البحري.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-image">⚡</div>
+                        <div class="activity-content">
+                            <h3>إنتاج الطاقة</h3>
+                            <p class="editable" contenteditable="true">
+                                لا يزال توليد الكهرباء والحرارة باستخدام الوقود الأحفوري المصدر الأكبر للانبعاثات
+                                العالمية،
+
+                                إذ يمثل أكثر من 40% من انبعاثات ثاني أكسيد الكربون. وتُعد محطات توليد الطاقة بالفحم من
+                                أكثر المحطات كثافةً في انبعاثات الكربون
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-image">🌲</div>
+                        <div class="activity-content">
+                            <h3>إزالة الغابات</h3>
+                            <p class="editable" contenteditable="true">
+                                يؤدي إزالة الغابات لأغراض الزراعة وقطع الأشجار والتوسع العمراني إلى إطلاق الكربون
+                                المخزن، مما يقلل من قدرة الأرض على امتصاص ثاني أكسيد الكربون. ويساهم ذلك بنحو 10% من
+                                الانبعاثات السنوية.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-image">🐄</div>
+                        <div class="activity-content">
+                            <h3>الزراعة والثروة الحيوانية</h3>
+                            <p class="editable" contenteditable="true">
+                                تُنتج العمليات الزراعية، وخاصة تربية المواشي، غاز الميثان وأكسيد النيتروز.
+                                تُعدّ زراعة الأرز وتربية الماشية من المصادر الهامة للميثان.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-image">🏘️</div>
+                        <div class="activity-content">
+                            <h3>التنمية الحضرية</h3>
+                            <p class="editable" contenteditable="true">
+                                تساهم أعمال البناء والتدفئة/التبريد السكنية والبنية التحتية الحضرية من خلال استهلاك
+                                الطاقة
+                                وانبعاثات الكربون المضمنة في مواد البناء مثل الخرسانة والصلب.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Solutions Section -->
+            <section class="section section-alternate" id="solutions">
+                <h2 class="section-title">حلول للحد من البصمة الكربونية</h2>
+                <p class="section-subtitle editable" contenteditable="true">
+                    استراتيجيات وتقنيات عملية للحد من انبعاثات الكربون العالمية
+                </p>
+
+                <div class="solutions-grid">
+                    <div class="solution-card">
+                        <div class="solution-icon">☀️</div>
+                        <h3>الطاقة المتجددة</h3>
+                        <p class="editable" contenteditable="true">
+                            التحول إلى مصادر الطاقة الشمسية، وطاقة الرياح، والطاقة الكهرومائية، والطاقة الحرارية الأرضية
+                            للتخلص من الاعتماد على الوقود الأحفوري
+
+                            في توليد الطاقة
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🔋</div>
+                        <h3>كفاءة الطاقة</h3>
+                        <p class="editable" contenteditable="true">
+                            تحسين عزل المباني، واستخدام إضاءة LED، واستخدام الأجهزة الموفرة للطاقة لتقليل
+
+                            إجمالي استهلاك الطاقة.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🚊</div>
+                        <h3>النقل المستدام</h3>
+                        <p class="editable" contenteditable="true">
+                            تشجيع استخدام المركبات الكهربائية، ووسائل النقل العام، والبنية التحتية للدراجات، والسكك
+                            الحديدية فائقة السرعة للحد من انبعاثات النقل.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🌳</div>
+                        <h3>اعادة التشجير</h3>
+                        <p class="editable" contenteditable="true">زرع الأشجار وأعد تأهيل الغابات لالتقاط ثاني أكسيد
+                            الكربون من الغلاف الجوي وإعادة بناء مصارف الكربون الطبيعية على مستوى العالم.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🏗️</div>
+                        <h3>احتجاز الكربون</h3>
+                        <p class="editable" contenteditable="true">
+                            نشر تقنيات لالتقاط ثاني أكسيد الكربون من المصادر الصناعية والغلاف الجوي لتخزينه أو استخدامه.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🌾</div>
+                        <h3>الزراعة المستدامة</h3>
+                        <p class="editable" contenteditable="true">
+                            تطبيق ممارسات الزراعة المتجددة، والحد من انبعاثات غاز الميثان من الماشية، وتقليل استخدام
+                            الأسمدة.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">♻️</div>
+                        <h3>الاقتصاد الدائري</h3>
+                        <p class="editable" contenteditable="true">
+                            تقليل النفايات من خلال إعادة التدوير، وإعادة استخدام المواد، وتصميم المنتجات لتكون طويلة
+                            الأمد وقابلة للإصلاح.
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">👤</div>
+                        <h3>العمل الفردي</h3>
+                        <p class="editable" contenteditable="true">
+                            للخيارات الشخصية أهمية بالغة - قلل الاستهلاك، واختر المنتجات المستدامة، وادعم سياسات
+                            المناخ..
+                        </p>
+                    </div>
+
+                    <div class="solution-card">
+                        <div class="solution-icon">🛰️</div>
+                        <h3>مراقبة نظم المعلومات الجغرافية</h3>
+                        <p class="editable" contenteditable="true">
+                            استخدم صور الأقمار الصناعية ونظم المعلومات الجغرافية لتتبع الانبعاثات، ومراقبة الغابات، و
+
+                            وتحسين تخطيط استخدام الأراضي.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Team Section -->
+            <section class="section" id="team">
+                <h2 class="section-title">تعرف على فريقنا</h2>
+                <p class="section-subtitle editable" contenteditable="true">
+                    علماء البيئة المتخصصون وخبراء نظم المعلومات الجغرافية يعملون على مكافحة تغير المناخ
+                </p>
+
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 1</h3>
+                        <p class="role editable" contenteditable="true">Ahmed Mohamed</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="ahmed01281516303@gmail.com" class="editable"
+                                    contenteditable="true">ahmed01281516303@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1281516303</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 2</h3>
+                        <p class="role editable" contenteditable="true">Aya Abdelbaky Abdelhamid Mohamed</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="aoya06200@gmail.com" class="editable"
+                                    contenteditable="true">aoya06200@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1033605358</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 3</h3>
+                        <p class="role editable" contenteditable="true">Mohamed Ahmed Eissa</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="ma4212175@gmail.com" class="editable"
+                                    contenteditable="true">ma4212175@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1210089251</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 4</h3>
+                        <p class="role editable" contenteditable="true">Salwa Mostafa Hussin</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="mosa24419@gmail.com" class="editable"
+                                    contenteditable="true">mosa24419@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1033354763</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 5</h3>
+                        <p class="role editable" contenteditable="true">Farah Nasef Elsayed </p>
+                        <div class="team-contact">
+                            <p>📧 <a href="f.naser211311@gmail.com" class="editable"
+                                    contenteditable="true">f.naser211311@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1002558477</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 6</h3>
+                        <p class="role editable" contenteditable="true">Waad Saad eed </p>
+                        <div class="team-contact">
+                            <p>📧 <a href="waad2752004@icloud.com" class="editable"
+                                    contenteditable="true">waad2752004@icloud.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1014476067</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 7</h3>
+                        <p class="role editable" contenteditable="true">Ganna Ali Saleh Abdo</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="gannaali704@gmail.com" class="editable"
+                                    contenteditable="true">gannaali704@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1014442041</span></p>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="team-photo">👤</div>
+                        <h3 class="editable" contenteditable="true">عضو الفريق 8</h3>
+                        <p class="role editable" contenteditable="true">Mohamed Helmy</p>
+                        <div class="team-contact">
+                            <p>📧 <a href="ma4212175@gmail.com" class="editable"
+                                    contenteditable="true">ma4212175@gmail.com</a></p>
+                            <p>📱 <span class="editable" contenteditable="true">+20 1128781238</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer>
+                <div class="footer-content">
+                    <h3 style="color: var(--accent-green); margin-bottom: 20px; font-size: 24px;">باحثين في مجال البصمة
+                        الكربونية</h3>
+                    <p class="editable" contenteditable="false">تطوير العلوم البيئية من خلال نظم المعلومات الجغرافية</p>
+                    <div class="footer-links">
+                        <a href="#history">History</a>
+                        <a href="#gases">Greenhouse Gases</a>
+                        <a href="#activities">Human Impact</a>
+                        <a href="#solutions">Solutions</a>
+                        <a href="#team">Team</a>
+                    </div>
+                    <p style="margin-top: 30px; padding-top: 30px; border-top: 1px solid rgba(118, 192, 67, 0.2);">
+                        تقلقل بصمة لحياة افضل
+                    </p>
+                </div>
+            </footer>
+        </div>
+
+        <!-- APP SECTION -->
+        <div id="app" class="page-section">
+            <div class="app-section active">
+                <div class="app-container">
+                    <div class="sidebar">
+                        <h3>📂 DATA MANAGER</h3>
+                        <div class="tool-section">
+                            <div class="upload-area" id="uploadArea">
+                                <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                                <p style="color: var(--accent-green); font-weight: bold;">Drop Landsat Files</p>
+                                <p style="color: #999; font-size: 12px;">or click to browse</p>
+                                <input type="file" id="fileInput" multiple accept=".tif,.TIF,.txt">
+                            </div>
+                        </div>
+
+                        <h3>🔬 ANALYSIS TOOLS</h3>
+                        <div class="tool-section">
+                            <button class="tool-btn" onclick="runAnalysis('NDVI')">🌿 Calculate NDVI</button>
+                            <button class="tool-btn" onclick="runAnalysis('NDMI')">💧 Calculate NDMI</button>
+                            <button class="tool-btn" onclick="runAnalysis('NDBI')">🏙️ Calculate NDBI</button>
+                            <button class="tool-btn" onclick="runAnalysis('LST')">🌡️ Calculate LST</button>
+                            <button class="tool-btn" onclick="runAnalysis('CARBON')"
+                                style="background: linear-gradient(135deg, #28a745, #34a853);">
+                                🌍 CO2 Sequestration
+                            </button>
+                        </div>
+
+                        <h3>💾 EXPORT</h3>
+                        <div class="tool-section">
+                            <button class="tool-btn" onclick="exportResult()"
+                                style="background: linear-gradient(135deg, #28a745, #34a853);">
+                                💾 Export GeoTIFF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="main-content">
+                        <div id="map"></div>
+                        <div class="canvas-container" id="canvasContainer">
+                            <canvas id="resultCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="right-panel">
+                        <h3>📊 LAYERS</h3>
+                        <div id="layersContainer">
+                            <p style="color: #666; text-align: center; padding: 20px;">No layers loaded yet</p>
+                        </div>
+
+                        <h3 style="margin-top: 30px;">📈 STATISTICS</h3>
+                        <div class="stats-box" id="statsBox">
+                            <p style="color: #666; text-align: center;">Load data to view statistics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div>
+            <div class="spinner"></div>
+            <h2 id="loadingText" style="color: var(--accent-green);">Processing...</h2>
+            <p style="color: #999;">Please wait</p>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="image-lightbox" id="imageLightbox" onclick="closeLightbox()">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()">×</button>
+            <img id="lightboxImage" src="" alt="Enlarged view">
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        let currentSection = 'home';
+        let map = null;
+        let loadedFiles = {};
+        let analysisResults = {};
+
+        function showSection(section) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            document.getElementById('backBtn').classList.toggle('active', section === 'app');
+            currentSection = section;
+
+            if (section === 'app' && !map) {
+                setTimeout(() => {
+                    map = L.map('map').setView([30.0444, 31.2357], 6);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+                }, 100);
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Image Lightbox Functions
+        function openLightbox(imageSrc) {
+            const lightbox = document.getElementById('imageLightbox');
+            const lightboxImage = document.getElementById('lightboxImage');
+            lightboxImage.src = imageSrc;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling when lightbox is open
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('imageLightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Close lightbox with ESC key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        if (uploadArea && fileInput) {
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = 'rgba(118, 192, 67, 0.3)';
+            });
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.background = 'rgba(118, 192, 67, 0.1)';
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = 'rgba(118, 192, 67, 0.1)';
+                handleFiles(e.dataTransfer.files);
+            });
+            fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        }
+
+        function handleFiles(files) {
+            document.getElementById('loadingOverlay').classList.add('active');
+            document.getElementById('loadingText').textContent = 'Loading files...';
+
+            setTimeout(() => {
+                Array.from(files).forEach(file => loadedFiles[file.name] = file);
+                updateLayersList();
+                document.getElementById('loadingOverlay').classList.remove('active');
+                alert(`Successfully loaded ${files.length} file(s)!\n\nYou can now run analyses.`);
+            }, 1500);
+        }
+
+        function updateLayersList() {
+            const container = document.getElementById('layersContainer');
+            if (Object.keys(loadedFiles).length === 0) {
+                container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">No layers loaded yet</p>';
+                return;
+            }
+
+            let html = '';
+            for (const name of Object.keys(loadedFiles)) {
+                const displayName = name.length > 25 ? name.substring(0, 25) + '...' : name;
+                html += `<div class="layer-item">${displayName}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function runAnalysis(type) {
+            if (Object.keys(loadedFiles).length === 0) {
+                alert('⚠️ Please load Landsat data first!\n\nClick the upload area to select your files.');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+            document.getElementById('loadingText').textContent = `Calculating ${type}...`;
+
+            setTimeout(() => {
+                const result = generateMockResult(type);
+                analysisResults[type] = result;
+                displayResult(type, result);
+                updateStats(type, result);
+                document.getElementById('loadingOverlay').classList.remove('active');
+                alert(`✅ ${type} analysis complete!\n\nResults are now displayed on the map.`);
+            }, 2000);
+        }
+
+        function generateMockResult(type) {
+            const configs = {
+                'NDVI': { min: -0.2, max: 0.9, color: 'green' },
+                'NDMI': { min: -0.3, max: 0.6, color: 'blue' },
+                'NDBI': { min: -0.4, max: 0.4, color: 'red' },
+                'LST': { min: 15, max: 45, color: 'orange' },
+                'CARBON': { min: 0, max: 150, color: 'darkgreen' }
+            };
+            const config = configs[type];
+            return {
+                min: config.min,
+                max: config.max,
+                mean: (config.min + config.max) / 2,
+                std: (config.max - config.min) / 4,
+                color: config.color
+            };
+        }
+
+        function displayResult(type, result) {
+            const canvas = document.getElementById('resultCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 600;
+
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+
+            if (type === 'NDVI') {
+                gradient.addColorStop(0, '#8B4513');
+                gradient.addColorStop(0.3, '#FFFF00');
+                gradient.addColorStop(0.7, '#90EE90');
+                gradient.addColorStop(1, '#006400');
+            } else if (type === 'LST') {
+                gradient.addColorStop(0, '#0000FF');
+                gradient.addColorStop(0.5, '#FFFF00');
+                gradient.addColorStop(1, '#FF0000');
+            } else if (type === 'CARBON') {
+                gradient.addColorStop(0, '#FFFFCC');
+                gradient.addColorStop(0.5, '#90EE90');
+                gradient.addColorStop(1, '#006400');
+            } else if (type === 'NDMI') {
+                gradient.addColorStop(0, '#8B4513');
+                gradient.addColorStop(0.5, '#87CEEB');
+                gradient.addColorStop(1, '#0000FF');
+            } else {
+                gradient.addColorStop(0, '#2c3e50');
+                gradient.addColorStop(0.5, result.color);
+                gradient.addColorStop(1, '#ecf0f1');
+            }
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add noise pattern for realism
+            ctx.globalAlpha = 0.3;
+            for (let i = 0; i < 2000; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 3;
+                ctx.fillStyle = `rgba(${Math.random() * 255},${Math.random() * 255},${Math.random() * 255},0.4)`;
+                ctx.fillRect(x, y, size, size);
+            }
+            ctx.globalAlpha = 1;
+
+            // Add title
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 28px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0,0,0,0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(`${type} Analysis Result`, canvas.width / 2, 50);
+            ctx.shadowBlur = 0;
+
+            // Add legend
+            ctx.font = '16px Segoe UI';
+            ctx.textAlign = 'left';
+            const legendY = canvas.height - 40;
+            ctx.fillText(`Min: ${result.min.toFixed(2)}`, 20, legendY);
+            ctx.textAlign = 'right';
+            ctx.fillText(`Max: ${result.max.toFixed(2)}`, canvas.width - 20, legendY);
+
+            document.getElementById('canvasContainer').classList.add('active');
+            document.getElementById('layersContainer').innerHTML += `<div class="layer-item">📊 ${type} Result</div>`;
+        }
+
+        function updateStats(type, result) {
+            document.getElementById('statsBox').innerHTML = `
+                <h4>${type} Statistics</h4>
+                <div class="stat-item-app">
+                    <span style="color: #999;">Minimum:</span>
+                    <span style="color: #fff; font-weight: bold;">${result.min.toFixed(4)}</span>
+                </div>
+                <div class="stat-item-app">
+                    <span style="color: #999;">Maximum:</span>
+                    <span style="color: #fff; font-weight: bold;">${result.max.toFixed(4)}</span>
+                </div>
+                <div class="stat-item-app">
+                    <span style="color: #999;">Mean:</span>
+                    <span style="color: #fff; font-weight: bold;">${result.mean.toFixed(4)}</span>
+                </div>
+                <div class="stat-item-app">
+                    <span style="color: #999;">Std Dev:</span>
+                    <span style="color: #fff; font-weight: bold;">${result.std.toFixed(4)}</span>
+                </div>
+            `;
+        }
+
+        function exportResult() {
+            if (Object.keys(analysisResults).length === 0) {
+                alert('⚠️ No analysis results to export!\n\nPlease run an analysis first.');
+                return;
+            }
+            const lastAnalysis = Object.keys(analysisResults).pop();
+            alert(`💾 Exporting ${lastAnalysis} result as GeoTIFF...\n\nIn the full desktop version, this would download a georeferenced TIFF file compatible with ArcGIS, QGIS, and other GIS software.`);
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = this.getAttribute('href').substring(1);
+                scrollToSection(target);
+            });
+        });
+
+        // Auto-save editable content
+        let saveTimeout;
+        document.querySelectorAll('.editable').forEach(element => {
+            element.addEventListener('input', function () {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    console.log('Content saved:', this.textContent.substring(0, 50));
+                }, 1000);
+            });
+        });
+
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.gas-card, .activity-card, .solution-card, .team-member').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Animate impact bars
+        setTimeout(() => {
+            document.querySelectorAll('.impact-fill').forEach(bar => {
+                bar.style.transition = 'width 1.5s ease-out';
+            });
+        }, 500);
+    </script>
+</body>
+
+</html>
